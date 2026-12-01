@@ -1,0 +1,245 @@
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class RegistrationData {
+  final String name;
+  final String email;
+
+  RegistrationData({
+    required this.name,
+    required this.email,
+  });
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Week 15 Navigation Forms',
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const FormScreen(),
+        '/confirmation': (context) =>
+            const ConfirmationScreen(),
+      },
+    );
+  }
+}
+
+class FormScreen extends StatefulWidget {
+  const FormScreen({super.key});
+
+  @override
+  State<FormScreen> createState() => _FormScreenState();
+}
+
+class _FormScreenState extends State<FormScreen> {
+  final _formKey = GlobalKey<FormState>();
+
+  final TextEditingController _nameController =
+      TextEditingController();
+
+  final TextEditingController _emailController =
+      TextEditingController();
+
+  String? validateName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your full name.';
+    }
+
+    return null;
+  }
+
+  String? validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your email address.';
+    }
+
+    final email = value.trim();
+    final emailPattern =
+        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+    if (!emailPattern.hasMatch(email)) {
+      return 'Please enter a valid email address.';
+    }
+
+    return null;
+  }
+
+  void submitForm() {
+    if (_formKey.currentState!.validate()) {
+      final registration = RegistrationData(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+      );
+
+      Navigator.pushNamed(
+        context,
+        '/confirmation',
+        arguments: registration,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Sign Up Form'),
+        backgroundColor: const Color.fromARGB(255, 0, 77, 139),
+        foregroundColor: const Color.fromARGB(255, 200, 200, 200),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              const Icon(
+                Icons.person,
+                color: Colors.blue,
+                size: 120,
+              ),
+              const Text(
+                'Signing Up',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 25),
+
+              TextFormField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Full Name',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.person),
+                ),
+                validator: validateName,
+              ),
+
+              const SizedBox(height: 20),
+
+              TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email Address',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.email),
+                ),
+                validator: validateEmail,
+              ),
+
+              const SizedBox(height: 25),
+
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: submitForm,
+                  child: const Text('Submit'),
+                  
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ConfirmationScreen extends StatelessWidget {
+  const ConfirmationScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final registration =
+        ModalRoute.of(context)!.settings.arguments
+            as RegistrationData;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Confirmation'),
+        backgroundColor: Colors.green,
+        foregroundColor: Colors.white,
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.check_circle,
+                color: Colors.green,
+                size: 120,
+              ),
+
+              const SizedBox(height: 20),
+
+              const Text(
+                'Registration Successful!',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+
+              const SizedBox(height: 25),
+
+              Text(
+                'Full Name: ${registration.name}',
+                style: const TextStyle(fontSize: 18),
+              ),
+
+              const SizedBox(height: 10),
+
+              Text(
+                'Email Address: ${registration.email}',
+                style: const TextStyle(fontSize: 18),
+              ),
+
+              const SizedBox(height: 30),
+
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text('Back'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
